@@ -1,0 +1,31 @@
+! ============================================
+! Config generee automatiquement par Jinja2
+! Routeur : {{ router.hostname }} (AS {{ router.asn }})
+! ============================================
+hostname {{ router.hostname }}
+!
+interface lo
+ ip address {{ router.loopback_ip }}/32
+!
+router bgp {{ router.asn }}
+ bgp router-id {{ router.router_id }}
+ no bgp default ipv4-unicast
+{% for neighbor in router.neighbors %}
+ ! {% if neighbor.remote_as == router.asn %}Session iBGP{% else %}Session eBGP{% endif %} - {{ neighbor.description }}
+ neighbor {{ neighbor.ip }} remote-as {{ neighbor.remote_as }}
+ neighbor {{ neighbor.ip }} description {{ neighbor.description }}
+ {% if neighbor.remote_as == router.asn %}
+ neighbor {{ neighbor.ip }} update-source lo
+ {% endif %}
+{% endfor %}
+ !
+ address-family ipv4 unicast
+{% for net in router.networks %}
+  network {{ net }}
+{% endfor %}
+{% for neighbor in router.neighbors %}
+  neighbor {{ neighbor.ip }} activate
+{% endfor %}
+ exit-address-family
+!
+end

@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 05 — Conteneurisation (Docker &amp; Compose) — Corrigé (Corrigé)</title>
+<style>
+
+@page {
+  size: A4;
+  margin: 16mm 14mm 18mm 14mm;
+  @bottom-left {
+    content: "NetDevOps Roadmap — 4G/5G · MPLS · BGP · IS-IS";
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+  @bottom-right {
+    content: "Page " counter(page) " / " counter(pages);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  font-size: 9.6pt;
+  line-height: 1.5;
+  color: #1e293b;
+  margin: 0;
+  padding: 0;
+}
+
+/* Cover / Header Banner */
+.hero {
+  background: var(--accent-bg);
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 20px 24px 18px 24px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+  page-break-inside: avoid;
+}
+
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 7.8pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.badge-corrige {
+  background: #dcfce7;
+  color: #14532d;
+  border-color: #86efac;
+}
+
+.hero h1 {
+  font-size: 19pt;
+  line-height: 1.2;
+  margin: 4px 0 6px 0;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.hero-sub {
+  font-size: 10pt;
+  opacity: 0.92;
+  margin: 0 0 12px 0;
+}
+
+.meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  padding-top: 9px;
+  font-size: 8.4pt;
+  opacity: 0.95;
+}
+
+.meta-strip strong {
+  font-weight: 700;
+}
+
+/* Headings */
+h2 {
+  font-size: 12.6pt;
+  font-weight: 800;
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent-soft);
+  padding-bottom: 3px;
+  margin: 18px 0 8px 0;
+  page-break-after: avoid;
+}
+
+h3 {
+  font-size: 10.4pt;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 12px 0 5px 0;
+  page-break-after: avoid;
+}
+
+p {
+  margin: 0 0 7px 0;
+}
+
+ul, ol {
+  margin: 4px 0 8px 0;
+  padding-left: 19px;
+}
+
+li {
+  margin-bottom: 3.5px;
+}
+
+/* Inline code */
+code {
+  font-family: Consolas, 'Courier New', monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-size: 8.4pt;
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 0.5px 4px;
+}
+
+/* Code blocks */
+.code-wrap {
+  margin: 6px 0 9px 0;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+}
+
+.code-label {
+  background: #1e293b;
+  color: #cbd5e1;
+  font-family: Consolas, 'Courier New', monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-size: 7.5pt;
+  font-weight: 600;
+  padding: 3.5px 10px;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #334155;
+  page-break-after: avoid;
+}
+
+pre {
+  margin: 0;
+  padding: 8px 10px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: Consolas, 'Courier New', monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-size: 7.6pt;
+  line-height: 1.38;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+pre code {
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Terminal output style */
+.output-wrap .code-label {
+  background: #334155;
+  color: #e2e8f0;
+}
+
+.output-wrap pre {
+  background: #f8fafc;
+  color: #0f172a;
+  border-top: 1px solid #cbd5e1;
+}
+
+/* Callout Boxes */
+.callout {
+  border-left: 4px solid var(--accent);
+  background: var(--accent-tint);
+  border-radius: 0 7px 7px 0;
+  padding: 9px 12px;
+  margin: 9px 0 11px 0;
+  page-break-inside: avoid;
+}
+
+.callout-title {
+  font-weight: 700;
+  font-size: 9pt;
+  color: var(--accent);
+  margin-bottom: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.callout-telco {
+  border-left-color: #7c3aed;
+  background: #f5f3ff;
+}
+.callout-telco .callout-title { color: #6d28d9; }
+
+.callout-warn {
+  border-left-color: #d97706;
+  background: #fffbeb;
+}
+.callout-warn .callout-title { color: #b45309; }
+
+.callout-ok {
+  border-left-color: #16a34a;
+  background: #f0fdf4;
+}
+.callout-ok .callout-title { color: #15803d; }
+
+.callout-err {
+  border-left-color: #dc2626;
+  background: #fef2f2;
+}
+.callout-err .callout-title { color: #b91c1c; }
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 11px 0;
+  font-size: 8.6pt;
+  page-break-inside: avoid;
+}
+
+th {
+  background: var(--accent-bg-light);
+  color: #0f172a;
+  font-weight: 700;
+  text-align: left;
+  padding: 6px 8px;
+  border: 1px solid #cbd5e1;
+}
+
+td {
+  padding: 5.5px 8px;
+  border: 1px solid #cbd5e1;
+  vertical-align: top;
+}
+
+tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+/* Step cards */
+.step {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 13px;
+  margin: 9px 0 11px 0;
+  background: #ffffff;
+  page-break-inside: avoid;
+}
+
+.step-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 8.3pt;
+  font-weight: 800;
+}
+
+.step-title {
+  font-size: 10.2pt;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* Checklist */
+.checklist {
+  list-style: none;
+  padding-left: 0;
+  margin: 6px 0 10px 0;
+}
+
+.checklist li {
+  padding: 4px 8px;
+  margin-bottom: 4px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 5px;
+  page-break-inside: avoid;
+}
+
+.checklist li::before {
+  content: "☐  ";
+  color: var(--accent);
+  font-weight: 800;
+}
+
+/* Flow diagrams */
+.diagram {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 8px 0 11px 0;
+  text-align: center;
+  font-family: Consolas, 'Courier New', monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-size: 8.2pt;
+  color: #0f172a;
+  page-break-inside: avoid;
+}
+
+.flow-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.flow-box {
+  background: #ffffff;
+  border: 1.5px solid var(--accent);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 8.2pt;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.flow-box small {
+  display: block;
+  font-weight: 400;
+  color: #475569;
+  font-size: 7.3pt;
+}
+
+.flow-arrow {
+  color: var(--accent);
+  font-weight: 900;
+  font-size: 11pt;
+}
+
+/* Two column grid */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 8px 0 10px 0;
+  page-break-inside: avoid;
+}
+
+.card {
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 8px 11px;
+  background: #f8fafc;
+}
+
+.card h4 {
+  margin: 0 0 4px 0;
+  font-size: 9pt;
+  color: var(--accent);
+}
+
+.page-break {
+  page-break-before: always;
+}
+
+/* Explanation annotations */
+.explain-list {
+  margin: 5px 0 9px 0;
+  padding-left: 17px;
+}
+.explain-list li {
+  margin-bottom: 3.5px;
+}
+.explain-list strong {
+  color: #0f172a;
+}
+
+/* Theme variants */
+.theme-tp {
+  --accent: #1d4ed8;
+  --accent-bg: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+  --accent-bg-light: #dbeafe;
+  --accent-soft: #93c5fd;
+  --accent-tint: #eff6ff;
+}
+
+.theme-corrige {
+  --accent: #15803d;
+  --accent-bg: linear-gradient(135deg, #052e16 0%, #14532d 55%, #15803d 100%);
+  --accent-bg-light: #dcfce7;
+  --accent-soft: #86efac;
+  --accent-tint: #f0fdf4;
+}
+
+/* Footer note inside last page */
+.end-box {
+  margin-top: 14px;
+  border-top: 2px solid var(--accent-soft);
+  padding-top: 8px;
+  font-size: 8.4pt;
+  color: #475569;
+  page-break-inside: avoid;
+}
+
+
+body {
+  background: #f1f5f9;
+  padding: 20px 16px;
+}
+
+.web-page {
+  max-width: 940px;
+  margin: 24px auto;
+  background: #ffffff;
+  padding: 28px 34px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+}
+
+.web-nav {
+  margin-bottom: 14px;
+}
+
+.web-nav a {
+  display: inline-block;
+  font-size: 8.8pt;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--accent-tint);
+  border: 1px solid var(--accent-soft);
+}
+
+.web-nav a:hover {
+  filter: brightness(0.96);
+}
+
+.code-label {
+  align-items: center;
+  gap: 8px;
+}
+
+.code-label-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.copy-btn {
+  appearance: none;
+  background: #334155;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 4px;
+  padding: 2px 9px;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 7.4pt;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.copy-btn:hover {
+  background: #475569;
+  border-color: #64748b;
+}
+
+.copy-btn.copied {
+  background: #16a34a;
+  border-color: #22c55e;
+  color: #ffffff;
+}
+
+@media print {
+  body {
+    background: #ffffff;
+    padding: 0;
+  }
+  .web-page {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .web-nav,
+  .copy-btn {
+    display: none !important;
+  }
+}
+
+</style>
+</head>
+<body class="theme-corrige">
+  <div class="web-page">
+  <div class="web-nav"><a href="../index.html">← Sommaire (index.html)</a></div>
+  <div class="hero">
+    <div class="hero-top">
+      <span class="badge badge-corrige">PHASE 05 · CORRIGÉ DÉTAILLÉ</span>
+      <span class="badge">NETDEVOPS · BINÔME</span>
+    </div>
+    <h1>Conteneurisation (Docker &amp; Compose) — Corrigé</h1>
+    <p class="hero-sub">Code complet de l'API FastAPI, Dockerfile optimisé, .dockerignore, configuration Nginx, Compose et commandes d'inspection réseau.</p>
+    <div class="meta-strip">
+      <span><strong>Durée :</strong> 1 semaine</span>
+      <span><strong>Prérequis :</strong> Phases 01 à 04, Docker Desktop actif avec intégration WSL2</span>
+      <span><strong>Environnement :</strong> WSL2 Ubuntu · i5-13400F / 32 Go</span>
+      <span><strong>Objectif :</strong> Packager netops-api dans une image multi-stage sécurisée et explorer le réseau Linux des conteneurs</span>
+    </div>
+  </div>
+
+  
+<h2>1. Arborescence finale</h2>
+<div class="code-wrap"><div class="code-label"><span>Structure cible</span><span>text</span></div><pre><code>05-docker-conteneurisation/
+├── .dockerignore
+├── Dockerfile
+├── requirements.txt
+├── docker-compose.yml
+├── nginx/
+│   └── default.conf
+├── data/
+│   └── routers.yaml
+└── app/
+    └── main.py</code></pre></div>
+
+<h2>2. API FastAPI (<code>app/main.py</code>) &amp; dépendances</h2>
+<div class="code-wrap"><div class="code-label"><span>requirements.txt</span><span>text</span></div><pre><code>fastapi==0.115.6
+uvicorn==0.34.0
+pyyaml==6.0.2</code></pre></div>
+
+<div class="code-wrap"><div class="code-label"><span>app/main.py</span><span>python</span></div><pre><code>from __future__ import annotations
+
+import os
+from pathlib import Path
+
+import yaml
+from fastapi import FastAPI, HTTPException
+
+app = FastAPI(title="NetOps Router Inventory API", version="0.1.0")
+INVENTORY_PATH = Path(os.getenv("INVENTORY_PATH", "/app/data/routers.yaml"))
+
+
+def load_routers() -&gt; list[dict]:
+    with INVENTORY_PATH.open("r", encoding="utf-8") as f:
+        data = yaml.safe_load(f) or {}
+    return data.get("routers", [])
+
+
+@app.get("/health")
+def health() -&gt; dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.get("/routers")
+def list_routers() -&gt; list[dict]:
+    return load_routers()
+
+
+@app.get("/routers/{hostname}")
+def get_router(hostname: str) -&gt; dict:
+    for router in load_routers():
+        if router["hostname"].lower() == hostname.lower():
+            return router
+    raise HTTPException(status_code=404, detail=f"Router '{hostname}' not found")</code></pre></div>
+
+<h2>3. <code>Dockerfile</code> multi-stage sécurisé &amp; <code>.dockerignore</code></h2>
+<div class="code-wrap"><div class="code-label"><span>Dockerfile</span><span>dockerfile</span></div><pre><code># --- Stage 1 : builder (installe les dépendances) ---
+FROM python:3.12-slim AS builder
+
+ENV PYTHONDONTWRITEBYTECODE=1     PYTHONUNBUFFERED=1
+
+WORKDIR /build
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir --upgrade pip &amp;&amp;     pip install --no-cache-dir -r requirements.txt
+
+# --- Stage 2 : runtime (image finale minimale et non-root) ---
+FROM python:3.12-slim AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1     PYTHONUNBUFFERED=1     PATH="/opt/venv/bin:$PATH"     INVENTORY_PATH="/app/data/routers.yaml"
+
+# Créer un utilisateur non-privilégié (sécurité DevSecOps)
+RUN groupadd -r appgroup &amp;&amp; useradd -r -g appgroup -u 10001 appuser
+
+WORKDIR /app
+COPY --from=builder /opt/venv /opt/venv
+COPY app/ ./app/
+COPY data/ ./data/
+
+RUN chown -R appuser:appgroup /app
+USER appuser
+
+EXPOSE 8000
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]</code></pre></div>
+
+<div class="code-wrap"><div class="code-label"><span>.dockerignore</span><span>text</span></div><pre><code>.venv/
+__pycache__/
+*.pyc
+.git/
+*.md
+output/</code></pre></div>
+<ul class="explain-list">
+  <li><strong><code>COPY requirements.txt .</code> avant <code>COPY app/</code></strong> : tire parti du <em>cache de couches</em> Docker. Si vous modifiez seulement <code>main.py</code>, <code>pip install</code> n'est pas réexécuté !</li>
+  <li><strong><code>USER appuser</code> (UID 10001)</strong> : empêche le processus d'avoir les droits <code>root</code> si l'API était compromise (bonne pratique vérifiée par Trivy en Phase 12).</li>
+  <li><strong><code>--host 0.0.0.0</code></strong> : indispensable dans un conteneur (écouter sur <code>127.0.0.1</code> rendrait l'API inaccessible depuis Nginx).</li>
+</ul>
+
+<div class="page-break"></div>
+<h2>4. Reverse proxy Nginx &amp; <code>docker-compose.yml</code></h2>
+<div class="code-wrap"><div class="code-label"><span>nginx/default.conf</span><span>nginx</span></div><pre><code>server {
+    listen 80;
+    server_name localhost;
+
+    location / {
+        proxy_pass http://api:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}</code></pre></div>
+
+<div class="code-wrap"><div class="code-label"><span>docker-compose.yml</span><span>yaml</span></div><pre><code>services:
+  api:
+    build: .
+    image: netops-api:0.1.0
+    environment:
+      - INVENTORY_PATH=/app/data/routers.yaml
+    networks:
+      - netops-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - netops-net
+
+networks:
+  netops-net:
+    driver: bridge</code></pre></div>
+
+<h2>5. Tests &amp; inspection réseau attendus</h2>
+<div class="code-wrap output-wrap"><div class="code-label"><span>Sortie attendue</span><span></span></div><pre><code>$ docker compose up -d --build
+$ docker compose ps
+NAME                                 STATUS
+05-docker-conteneurisation-api-1     Up (healthy)
+05-docker-conteneurisation-nginx-1   Up
+
+$ curl -s http://localhost:8080/health
+{"status":"ok"}
+
+$ curl -s http://localhost:8080/routers/R1
+{"hostname":"R1","loopback_ip":"10.0.0.1","asn":65001,...}
+
+$ curl -i http://localhost:8080/routers/INCONNU
+HTTP/1.1 404 Not Found
+
+# Voir les IP internes &amp; le DNS Docker
+$ docker network inspect 05-docker-conteneurisation_netops-net
+$ docker exec 05-docker-conteneurisation-nginx-1 getent hosts api
+172.19.0.2      api
+
+# Nettoyage
+$ docker compose down</code></pre></div>
+<div class="callout callout-ok"><div class="callout-title">Pourquoi ne pas mettre ports: ['8000:8000'] sur api ?</div><div>Seul le reverse proxy <strong>Nginx</strong> est exposé sur l'hôte (port <code>8080</code>). Le service <code>api</code> reste joignable uniquement sur le réseau privé Docker <code>netops-net</code> — premier réflexe d'architecture en défense en profondeur !</div></div>
+
+
+  <div class="end-box">
+    <strong>Roadmap DevOps pour Ingénieurs Réseaux</strong> — Phase 05 (Corrigé).
+    Conservez votre code dans le dépôt Git commun et appliquez la règle <em>branche → Pull Request → relecture en binôme</em> dès la Phase 02.
+  </div>
+  </div>
+  
+<script>
+(function () {
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-9999px";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (e) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(
+        function () { return true; },
+        function () { return fallbackCopy(text); }
+      );
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  document.querySelectorAll(".code-wrap:not(.output-wrap)").forEach(function (wrap) {
+    const label = wrap.querySelector(".code-label");
+    const codeEl = wrap.querySelector("pre code");
+    if (!label || !codeEl) return;
+
+    const spans = label.querySelectorAll("span");
+    const rightSpan = spans.length > 1 ? spans[1] : null;
+    const rightGroup = document.createElement("span");
+    rightGroup.className = "code-label-right";
+    if (rightSpan) {
+      rightGroup.appendChild(rightSpan);
+    }
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn";
+    btn.textContent = "Copier";
+    btn.title = "Copier tout le bloc de code";
+    rightGroup.appendChild(btn);
+    label.appendChild(rightGroup);
+
+    let timer = null;
+    btn.addEventListener("click", function () {
+      const text = codeEl.textContent;
+      copyText(text).then(function (ok) {
+        if (!ok) return;
+        btn.textContent = "Copié !";
+        btn.classList.add("copied");
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () {
+          btn.textContent = "Copier";
+          btn.classList.remove("copied");
+        }, 1500);
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

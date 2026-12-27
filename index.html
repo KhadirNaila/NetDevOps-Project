@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roadmap NetDevOps — Sommaire des 13 phases</title>
+<style>
+
+@page {
+  size: A4;
+  margin: 16mm 14mm 18mm 14mm;
+  @bottom-left {
+    content: "NetDevOps Roadmap — 4G/5G · MPLS · BGP · IS-IS";
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+  @bottom-right {
+    content: "Page " counter(page) " / " counter(pages);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  font-size: 9.6pt;
+  line-height: 1.5;
+  color: #1e293b;
+  margin: 0;
+  padding: 0;
+}
+
+/* Cover / Header Banner */
+.hero {
+  background: var(--accent-bg);
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 20px 24px 18px 24px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+  page-break-inside: avoid;
+}
+
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 7.8pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.badge-corrige {
+  background: #dcfce7;
+  color: #14532d;
+  border-color: #86efac;
+}
+
+.hero h1 {
+  font-size: 19pt;
+  line-height: 1.2;
+  margin: 4px 0 6px 0;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.hero-sub {
+  font-size: 10pt;
+  opacity: 0.92;
+  margin: 0 0 12px 0;
+}
+
+.meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  padding-top: 9px;
+  font-size: 8.4pt;
+  opacity: 0.95;
+}
+
+.meta-strip strong {
+  font-weight: 700;
+}
+
+/* Headings */
+h2 {
+  font-size: 12.6pt;
+  font-weight: 800;
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent-soft);
+  padding-bottom: 3px;
+  margin: 18px 0 8px 0;
+  page-break-after: avoid;
+}
+
+h3 {
+  font-size: 10.4pt;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 12px 0 5px 0;
+  page-break-after: avoid;
+}
+
+p {
+  margin: 0 0 7px 0;
+}
+
+ul, ol {
+  margin: 4px 0 8px 0;
+  padding-left: 19px;
+}
+
+li {
+  margin-bottom: 3.5px;
+}
+
+/* Inline code */
+code {
+  font-family: Consolas, 'Courier New', monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-size: 8.4pt;
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 0.5px 4px;
+}
+
+/* Code blocks */
+.code-wrap {
+  margin: 6px 0 9px 0;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+}
+
+.code-label {
+  background: #1e293b;
+  color: #cbd5e1;
+  font-family: Consolas, 'Courier New', monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-size: 7.5pt;
+  font-weight: 600;
+  padding: 3.5px 10px;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #334155;
+  page-break-after: avoid;
+}
+
+pre {
+  margin: 0;
+  padding: 8px 10px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: Consolas, 'Courier New', monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-size: 7.6pt;
+  line-height: 1.38;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+pre code {
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Terminal output style */
+.output-wrap .code-label {
+  background: #334155;
+  color: #e2e8f0;
+}
+
+.output-wrap pre {
+  background: #f8fafc;
+  color: #0f172a;
+  border-top: 1px solid #cbd5e1;
+}
+
+/* Callout Boxes */
+.callout {
+  border-left: 4px solid var(--accent);
+  background: var(--accent-tint);
+  border-radius: 0 7px 7px 0;
+  padding: 9px 12px;
+  margin: 9px 0 11px 0;
+  page-break-inside: avoid;
+}
+
+.callout-title {
+  font-weight: 700;
+  font-size: 9pt;
+  color: var(--accent);
+  margin-bottom: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.callout-telco {
+  border-left-color: #7c3aed;
+  background: #f5f3ff;
+}
+.callout-telco .callout-title { color: #6d28d9; }
+
+.callout-warn {
+  border-left-color: #d97706;
+  background: #fffbeb;
+}
+.callout-warn .callout-title { color: #b45309; }
+
+.callout-ok {
+  border-left-color: #16a34a;
+  background: #f0fdf4;
+}
+.callout-ok .callout-title { color: #15803d; }
+
+.callout-err {
+  border-left-color: #dc2626;
+  background: #fef2f2;
+}
+.callout-err .callout-title { color: #b91c1c; }
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 11px 0;
+  font-size: 8.6pt;
+  page-break-inside: avoid;
+}
+
+th {
+  background: var(--accent-bg-light);
+  color: #0f172a;
+  font-weight: 700;
+  text-align: left;
+  padding: 6px 8px;
+  border: 1px solid #cbd5e1;
+}
+
+td {
+  padding: 5.5px 8px;
+  border: 1px solid #cbd5e1;
+  vertical-align: top;
+}
+
+tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+/* Step cards */
+.step {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 13px;
+  margin: 9px 0 11px 0;
+  background: #ffffff;
+  page-break-inside: avoid;
+}
+
+.step-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 8.3pt;
+  font-weight: 800;
+}
+
+.step-title {
+  font-size: 10.2pt;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* Checklist */
+.checklist {
+  list-style: none;
+  padding-left: 0;
+  margin: 6px 0 10px 0;
+}
+
+.checklist li {
+  padding: 4px 8px;
+  margin-bottom: 4px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 5px;
+  page-break-inside: avoid;
+}
+
+.checklist li::before {
+  content: "☐  ";
+  color: var(--accent);
+  font-weight: 800;
+}
+
+/* Flow diagrams */
+.diagram {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 8px 0 11px 0;
+  text-align: center;
+  font-family: Consolas, 'Courier New', monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-size: 8.2pt;
+  color: #0f172a;
+  page-break-inside: avoid;
+}
+
+.flow-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.flow-box {
+  background: #ffffff;
+  border: 1.5px solid var(--accent);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 8.2pt;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.flow-box small {
+  display: block;
+  font-weight: 400;
+  color: #475569;
+  font-size: 7.3pt;
+}
+
+.flow-arrow {
+  color: var(--accent);
+  font-weight: 900;
+  font-size: 11pt;
+}
+
+/* Two column grid */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 8px 0 10px 0;
+  page-break-inside: avoid;
+}
+
+.card {
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 8px 11px;
+  background: #f8fafc;
+}
+
+.card h4 {
+  margin: 0 0 4px 0;
+  font-size: 9pt;
+  color: var(--accent);
+}
+
+.page-break {
+  page-break-before: always;
+}
+
+/* Explanation annotations */
+.explain-list {
+  margin: 5px 0 9px 0;
+  padding-left: 17px;
+}
+.explain-list li {
+  margin-bottom: 3.5px;
+}
+.explain-list strong {
+  color: #0f172a;
+}
+
+/* Theme variants */
+.theme-tp {
+  --accent: #1d4ed8;
+  --accent-bg: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+  --accent-bg-light: #dbeafe;
+  --accent-soft: #93c5fd;
+  --accent-tint: #eff6ff;
+}
+
+.theme-corrige {
+  --accent: #15803d;
+  --accent-bg: linear-gradient(135deg, #052e16 0%, #14532d 55%, #15803d 100%);
+  --accent-bg-light: #dcfce7;
+  --accent-soft: #86efac;
+  --accent-tint: #f0fdf4;
+}
+
+/* Footer note inside last page */
+.end-box {
+  margin-top: 14px;
+  border-top: 2px solid var(--accent-soft);
+  padding-top: 8px;
+  font-size: 8.4pt;
+  color: #475569;
+  page-break-inside: avoid;
+}
+
+body {
+  background: #f1f5f9;
+  padding: 20px 16px;
+}
+.web-page {
+  max-width: 1080px;
+  margin: 24px auto;
+  background: #ffffff;
+  padding: 28px 34px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+}
+.sub {
+  font-size: 7.8pt;
+  color: #64748b;
+  margin-top: 2px;
+}
+.pill {
+  display: inline-block;
+  font-size: 7.8pt;
+  font-weight: 700;
+  padding: 3.5px 9px;
+  border-radius: 6px;
+  text-decoration: none;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.pill-tp {
+  background: #dbeafe;
+  color: #1e40af;
+  border-color: #93c5fd;
+}
+.pill-cor {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+.pill-pdf {
+  background: #f1f5f9;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+.pill-md {
+  background: #f5f3ff;
+  color: #6d28d9;
+  border-color: #c4b5fd;
+}
+.pill:hover {
+  filter: brightness(0.95);
+}
+table {
+  font-size: 8.8pt;
+}
+td {
+  vertical-align: middle;
+}
+</style>
+</head>
+<body class="theme-tp">
+  <div class="web-page">
+    <div class="hero">
+      <div class="hero-top">
+        <span class="badge">ROADMAP INTERACTIVE · 13 PHASES</span>
+        <span class="badge">NETDEVOPS · BINÔME</span>
+      </div>
+      <h1>Learning DevOps — Ingénieurs Réseaux</h1>
+      <p class="hero-sub">Accès rapide aux 13 TP et corrigés en version HTML interactive (avec bouton « Copier » en 1 clic sur chaque bloc de code), PDF imprimables et fichiers Markdown prêts à coller dans VS Code.</p>
+      <div class="meta-strip">
+        <span><strong>Profil :</strong> 4G/5G · MPLS/IP · BGP · IS-IS</span>
+        <span><strong>Environnement :</strong> Windows + WSL2 Ubuntu · i5-13400F / 32 Go</span>
+        <span><strong>Mode :</strong> 100 % hors-ligne (double-clic sur ce fichier)</span>
+      </div>
+    </div>
+
+    <div class="callout callout-ok">
+      <div class="callout-title">Astuce copier-coller</div>
+      <div>Ouvrez les liens <strong>TP (HTML)</strong> ou <strong>Corrigé (HTML)</strong> : chaque bloc de code dispose d'un bouton <strong>Copier</strong> qui copie l'intégralité du code avec l'indentation exacte (Python, YAML, HCL, Dockerfile, Bash).</div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Phase</th>
+          <th>TP (HTML)</th>
+          <th>Corrigé (HTML)</th>
+          <th>TP (PDF)</th>
+          <th>Corrigé (PDF)</th>
+          <th>Code (.md)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>01</strong></td><td>Python pour l'automatisation : API REST, JSON/YAML &amp; Jinja2<div class="sub">3 à 5 jours</div></td><td><a class="pill pill-tp" href="01-python-api-templates/TP-01-python-api-templates.html">TP (HTML)</a></td><td><a class="pill pill-cor" href="01-python-api-templates/TP-01-python-api-templates-CORRIGE.html">Corrigé (HTML)</a></td><td><a class="pill pill-pdf" href="01-python-api-templates/TP-01-python-api-templates.pdf">TP (PDF)</a></td><td><a class="pill pill-pdf" href="01-python-api-templates/TP-01-python-api-templates-CORRIGE.pdf">Corrigé (PDF)</a></td><td><a class="pill pill-md" href="01-python-api-templates/CORRIGE-CODE.md">Code (.md)</a></td></tr><tr><td><strong>02</strong></td><td>Git &amp; travail collaboratif en binôme<div class="sub">2 à 4 jours</div></td><td><a class="pill pill-tp" href="02-git-collaboratif/TP-02-git-collaboratif.html">TP (HTML)</a></td><td><a class="pill pill-cor" href="02-git-collaboratif/TP-02-git-collaboratif-CORRIGE.html">Corrigé (HTML)</a></td><td><a class="pill pill-pdf" href="02-git-collaboratif/TP-02-git-collaboratif.pdf">TP (PDF)</a></td><td><a class="pill pill-pdf" href="02-git-collaboratif/TP-02-git-collaboratif-CORRIGE.pdf">Corrigé (PDF)</a></td><td><a class="pill pill-md" href="02-git-collaboratif/CORRIGE-CODE.md">Code (.md)</a></td></tr><tr><td><strong>03</strong></td><td>Culture &amp; principes fondamentaux DevOps<div class="sub">1 à 2 jours</div></td><td><a class="pill pill-tp" href="03-culture-principes-devops/TP-03-culture-principes-devops.html">TP (HTML)</a></td><td><a class="pill pill-cor" href="03-culture-principes-devops/TP-03-culture-principes-devops-CORRIGE.html">Corrigé (HTML)</a></td><td><a class="pill pill-pdf" href="03-culture-principes-devops/TP-03-culture-principes-devops.pdf">TP (PDF)</a></td><td><a class="pill pill-pdf" href="03-culture-principes-devops/TP-03-culture-principes-devops-CORRIGE.pdf">Corrigé (PDF)</a></td><td><a class="pill pill-md" href="03-culture-principes-devops/CORRIGE-CODE.md">Code (.md)</a></td></tr><tr><td><strong>04</strong></td><td>Automatisation &amp; gestion de configuration (Ansible)<div class="sub">1 semaine</div></td><td><a class="pill pill-tp" href="04-ansible-automatisation/TP-04-ansible-automatisation.html">TP (HTML)</a></td><td><a class="pill pill-cor" href="04-ansible-automatisation/TP-04-ansible-automatisation-CORRIGE.html">Corrigé (HTML)</a></td><td><a class="pill pill-pdf" href="04-ansible-automatisation/TP-04-ansible-automatisation.pdf">TP (PDF)</a></td><td><a class="pill pill-pdf" href="04-ansible-automatisation/TP-04-ansible-automatisation-CORRIGE.pdf">Corrigé (PDF)</a></td><td><a class="pill pill-md" href="04-ansible-automatisation/CORRIGE-CODE.md">Code (.md)</a></td></tr><tr><td><strong>05</strong></td><td>Conteneurisation (Docker &amp; Compose)<div class="sub">1 semaine</div></td><td><a class="pill pill-tp" href="05-docker-conteneurisation/TP-05-docker-conteneurisation.html">TP (HTML)</a></td><td><a class="pill pill-cor" href="05-docker-conteneurisation/TP-05-docker-conteneurisation-CORRIGE.html">Corrigé (HTML)</a></td><td><a class="pill pill-pdf" href="05-docker-conteneurisation/TP-05-docker-conteneurisation.pdf">TP (PDF)</a></td><td><a class="pill pill-pdf" href="05-docker-conteneurisation/TP-05-docker-conteneurisation-CORRIGE.pdf">Corrigé (PDF)</a></td><td><a class="pill pill-md" href="05-docker-conteneurisation/CORRIGE-CODE.md">Code (.md)</a></td></tr><tr><td><strong>06</strong></td><td>Infrastructure as Code (Terraform / OpenTofu)<div class="sub">1 semaine</div></td><td><a class="pill pill-tp" href="06-terraform-iac/TP-06-terraform-iac.html">TP (HTML)</a></td><td><a class="pill pill-cor" href="06-terraform-iac/TP-06-terraform-iac-CORRIGE.html">Corrigé (HTML)</a></td><td><a class="pill pill-pdf" href="06-terraform-iac/TP-06-terraform-iac.pdf">TP (PDF)</a></td><td><a class="pill pill-pdf" href="06-terraform-iac/TP-06-terraform-iac-CORRIGE.pdf">Corrigé (PDF)</a></td><td><a class="pill pill-md" href="06-terraform-iac/CORRIGE-CODE.md">Code (.md)</a></td></tr><tr><td><strong>07</strong></td><td>Orchestration de conteneurs (Kubernetes &amp; CNI)<div class="sub">2 à 3 semaines</div></td><td><a class="pill pill-tp" href="07-kubernetes-orchestration/TP-07-kubernetes-orchestration.html">TP (HTML)</a></td><td><a class="pill pill-cor" href="07-kubernetes-orchestration/TP-07-kubernetes-orchestration-CORRIGE.html">Corrigé (HTML)</a></td><td><a class="pill pill-pdf" href="07-kubernetes-orchestration/TP-07-kubernetes-orchestration.pdf">TP (PDF)</a></td><td><a class="pill pill-pdf" href="07-kubernetes-orchestration/TP-07-kubernetes-orchestration-CORRIGE.pdf">Corrigé (PDF)</a></td><td><a class="pill pill-md" href="07-kubernetes-orchestration/CORRIGE-CODE.md">Code (.md)</a></td></tr><tr><td><strong>08</strong></td><td>CI/CD (GitHub Actions)<div class="sub">1 semaine</div></td><td><a class="pill pill-tp" href="08-cicd-github-actions/TP-08-cicd-github-actions.html">TP (HTML)</a></td><td><a class="pill pill-cor" href="08-cicd-github-actions/TP-08-cicd-github-actions-CORRIGE.html">Corrigé (HTML)</a></td><td><a class="pill pill-pdf" href="08-cicd-github-actions/TP-08-cicd-github-actions.pdf">TP (PDF)</a></td><td><a class="pill pill-pdf" href="08-cicd-github-actions/TP-08-cicd-github-actions-CORRIGE.pdf">Corrigé (PDF)</a></td><td><a class="pill pill-md" href="08-cicd-github-actions/CORRIGE-CODE.md">Code (.md)</a></td></tr><tr><td><strong>09</strong></td><td>GitOps avec ArgoCD<div class="sub">4 à 5 jours</div></td><td><a class="pill pill-tp" href="09-gitops-argocd/TP-09-gitops-argocd.html">TP (HTML)</a></td><td><a class="pill pill-cor" href="09-gitops-argocd/TP-09-gitops-argocd-CORRIGE.html">Corrigé (HTML)</a></td><td><a class="pill pill-pdf" href="09-gitops-argocd/TP-09-gitops-argocd.pdf">TP (PDF)</a></td><td><a class="pill pill-pdf" href="09-gitops-argocd/TP-09-gitops-argocd-CORRIGE.pdf">Corrigé (PDF)</a></td><td><a class="pill pill-md" href="09-gitops-argocd/CORRIGE-CODE.md">Code (.md)</a></td></tr><tr><td><strong>10</strong></td><td>Cloud AWS — Passerelle SAA-C03<div class="sub">À planifier (après Phase 09)</div></td><td><a class="pill pill-tp" href="10-cloud-aws-saa/TP-10-cloud-aws-saa.html">TP (HTML)</a></td><td><a class="pill pill-cor" href="10-cloud-aws-saa/TP-10-cloud-aws-saa-CORRIGE.html">Corrigé (HTML)</a></td><td><a class="pill pill-pdf" href="10-cloud-aws-saa/TP-10-cloud-aws-saa.pdf">TP (PDF)</a></td><td><a class="pill pill-pdf" href="10-cloud-aws-saa/TP-10-cloud-aws-saa-CORRIGE.pdf">Corrigé (PDF)</a></td><td><a class="pill pill-md" href="10-cloud-aws-saa/CORRIGE-CODE.md">Code (.md)</a></td></tr><tr><td><strong>11</strong></td><td>Observabilité &amp; Télémétrie (Prometheus, Grafana, gNMI)<div class="sub">1 semaine</div></td><td><a class="pill pill-tp" href="11-observabilite-telemetrie/TP-11-observabilite-telemetrie.html">TP (HTML)</a></td><td><a class="pill pill-cor" href="11-observabilite-telemetrie/TP-11-observabilite-telemetrie-CORRIGE.html">Corrigé (HTML)</a></td><td><a class="pill pill-pdf" href="11-observabilite-telemetrie/TP-11-observabilite-telemetrie.pdf">TP (PDF)</a></td><td><a class="pill pill-pdf" href="11-observabilite-telemetrie/TP-11-observabilite-telemetrie-CORRIGE.pdf">Corrigé (PDF)</a></td><td><a class="pill pill-md" href="11-observabilite-telemetrie/CORRIGE-CODE.md">Code (.md)</a></td></tr><tr><td><strong>12</strong></td><td>DevSecOps : Scans, Secrets &amp; Zero Trust<div class="sub">4 à 5 jours</div></td><td><a class="pill pill-tp" href="12-devsecops/TP-12-devsecops.html">TP (HTML)</a></td><td><a class="pill pill-cor" href="12-devsecops/TP-12-devsecops-CORRIGE.html">Corrigé (HTML)</a></td><td><a class="pill pill-pdf" href="12-devsecops/TP-12-devsecops.pdf">TP (PDF)</a></td><td><a class="pill pill-pdf" href="12-devsecops/TP-12-devsecops-CORRIGE.pdf">Corrigé (PDF)</a></td><td><a class="pill pill-md" href="12-devsecops/CORRIGE-CODE.md">Code (.md)</a></td></tr><tr><td><strong>13</strong></td><td>Fiabilité &amp; Pratiques SRE (SLI/SLO, Chaos, Post-mortem)<div class="sub">3 à 5 jours</div></td><td><a class="pill pill-tp" href="13-sre-fiabilite/TP-13-sre-fiabilite.html">TP (HTML)</a></td><td><a class="pill pill-cor" href="13-sre-fiabilite/TP-13-sre-fiabilite-CORRIGE.html">Corrigé (HTML)</a></td><td><a class="pill pill-pdf" href="13-sre-fiabilite/TP-13-sre-fiabilite.pdf">TP (PDF)</a></td><td><a class="pill pill-pdf" href="13-sre-fiabilite/TP-13-sre-fiabilite-CORRIGE.pdf">Corrigé (PDF)</a></td><td><a class="pill pill-md" href="13-sre-fiabilite/CORRIGE-CODE.md">Code (.md)</a></td></tr>
+      </tbody>
+    </table>
+
+    <div class="end-box">
+      <strong>Roadmap DevOps pour Ingénieurs Réseaux</strong> — Sommaire généré automatiquement. Tous les liens sont relatifs et fonctionnent hors-ligne depuis Windows ou WSL2.
+    </div>
+  </div>
+</body>
+</html>

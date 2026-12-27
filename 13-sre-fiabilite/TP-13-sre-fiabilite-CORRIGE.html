@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 13 — Fiabilité &amp; Pratiques SRE (SLI/SLO, Chaos, Post-mortem) — Corrigé (Corrigé)</title>
+<style>
+
+@page {
+  size: A4;
+  margin: 16mm 14mm 18mm 14mm;
+  @bottom-left {
+    content: "NetDevOps Roadmap — 4G/5G · MPLS · BGP · IS-IS";
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+  @bottom-right {
+    content: "Page " counter(page) " / " counter(pages);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  font-size: 9.6pt;
+  line-height: 1.5;
+  color: #1e293b;
+  margin: 0;
+  padding: 0;
+}
+
+/* Cover / Header Banner */
+.hero {
+  background: var(--accent-bg);
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 20px 24px 18px 24px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+  page-break-inside: avoid;
+}
+
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 7.8pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.badge-corrige {
+  background: #dcfce7;
+  color: #14532d;
+  border-color: #86efac;
+}
+
+.hero h1 {
+  font-size: 19pt;
+  line-height: 1.2;
+  margin: 4px 0 6px 0;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.hero-sub {
+  font-size: 10pt;
+  opacity: 0.92;
+  margin: 0 0 12px 0;
+}
+
+.meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  padding-top: 9px;
+  font-size: 8.4pt;
+  opacity: 0.95;
+}
+
+.meta-strip strong {
+  font-weight: 700;
+}
+
+/* Headings */
+h2 {
+  font-size: 12.6pt;
+  font-weight: 800;
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent-soft);
+  padding-bottom: 3px;
+  margin: 18px 0 8px 0;
+  page-break-after: avoid;
+}
+
+h3 {
+  font-size: 10.4pt;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 12px 0 5px 0;
+  page-break-after: avoid;
+}
+
+p {
+  margin: 0 0 7px 0;
+}
+
+ul, ol {
+  margin: 4px 0 8px 0;
+  padding-left: 19px;
+}
+
+li {
+  margin-bottom: 3.5px;
+}
+
+/* Inline code */
+code {
+  font-family: Consolas, 'Courier New', monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-size: 8.4pt;
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 0.5px 4px;
+}
+
+/* Code blocks */
+.code-wrap {
+  margin: 6px 0 9px 0;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+}
+
+.code-label {
+  background: #1e293b;
+  color: #cbd5e1;
+  font-family: Consolas, 'Courier New', monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-size: 7.5pt;
+  font-weight: 600;
+  padding: 3.5px 10px;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #334155;
+  page-break-after: avoid;
+}
+
+pre {
+  margin: 0;
+  padding: 8px 10px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: Consolas, 'Courier New', monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-size: 7.6pt;
+  line-height: 1.38;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+pre code {
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Terminal output style */
+.output-wrap .code-label {
+  background: #334155;
+  color: #e2e8f0;
+}
+
+.output-wrap pre {
+  background: #f8fafc;
+  color: #0f172a;
+  border-top: 1px solid #cbd5e1;
+}
+
+/* Callout Boxes */
+.callout {
+  border-left: 4px solid var(--accent);
+  background: var(--accent-tint);
+  border-radius: 0 7px 7px 0;
+  padding: 9px 12px;
+  margin: 9px 0 11px 0;
+  page-break-inside: avoid;
+}
+
+.callout-title {
+  font-weight: 700;
+  font-size: 9pt;
+  color: var(--accent);
+  margin-bottom: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.callout-telco {
+  border-left-color: #7c3aed;
+  background: #f5f3ff;
+}
+.callout-telco .callout-title { color: #6d28d9; }
+
+.callout-warn {
+  border-left-color: #d97706;
+  background: #fffbeb;
+}
+.callout-warn .callout-title { color: #b45309; }
+
+.callout-ok {
+  border-left-color: #16a34a;
+  background: #f0fdf4;
+}
+.callout-ok .callout-title { color: #15803d; }
+
+.callout-err {
+  border-left-color: #dc2626;
+  background: #fef2f2;
+}
+.callout-err .callout-title { color: #b91c1c; }
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 11px 0;
+  font-size: 8.6pt;
+  page-break-inside: avoid;
+}
+
+th {
+  background: var(--accent-bg-light);
+  color: #0f172a;
+  font-weight: 700;
+  text-align: left;
+  padding: 6px 8px;
+  border: 1px solid #cbd5e1;
+}
+
+td {
+  padding: 5.5px 8px;
+  border: 1px solid #cbd5e1;
+  vertical-align: top;
+}
+
+tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+/* Step cards */
+.step {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 13px;
+  margin: 9px 0 11px 0;
+  background: #ffffff;
+  page-break-inside: avoid;
+}
+
+.step-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 8.3pt;
+  font-weight: 800;
+}
+
+.step-title {
+  font-size: 10.2pt;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* Checklist */
+.checklist {
+  list-style: none;
+  padding-left: 0;
+  margin: 6px 0 10px 0;
+}
+
+.checklist li {
+  padding: 4px 8px;
+  margin-bottom: 4px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 5px;
+  page-break-inside: avoid;
+}
+
+.checklist li::before {
+  content: "☐  ";
+  color: var(--accent);
+  font-weight: 800;
+}
+
+/* Flow diagrams */
+.diagram {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 8px 0 11px 0;
+  text-align: center;
+  font-family: Consolas, 'Courier New', monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-size: 8.2pt;
+  color: #0f172a;
+  page-break-inside: avoid;
+}
+
+.flow-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.flow-box {
+  background: #ffffff;
+  border: 1.5px solid var(--accent);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 8.2pt;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.flow-box small {
+  display: block;
+  font-weight: 400;
+  color: #475569;
+  font-size: 7.3pt;
+}
+
+.flow-arrow {
+  color: var(--accent);
+  font-weight: 900;
+  font-size: 11pt;
+}
+
+/* Two column grid */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 8px 0 10px 0;
+  page-break-inside: avoid;
+}
+
+.card {
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 8px 11px;
+  background: #f8fafc;
+}
+
+.card h4 {
+  margin: 0 0 4px 0;
+  font-size: 9pt;
+  color: var(--accent);
+}
+
+.page-break {
+  page-break-before: always;
+}
+
+/* Explanation annotations */
+.explain-list {
+  margin: 5px 0 9px 0;
+  padding-left: 17px;
+}
+.explain-list li {
+  margin-bottom: 3.5px;
+}
+.explain-list strong {
+  color: #0f172a;
+}
+
+/* Theme variants */
+.theme-tp {
+  --accent: #1d4ed8;
+  --accent-bg: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+  --accent-bg-light: #dbeafe;
+  --accent-soft: #93c5fd;
+  --accent-tint: #eff6ff;
+}
+
+.theme-corrige {
+  --accent: #15803d;
+  --accent-bg: linear-gradient(135deg, #052e16 0%, #14532d 55%, #15803d 100%);
+  --accent-bg-light: #dcfce7;
+  --accent-soft: #86efac;
+  --accent-tint: #f0fdf4;
+}
+
+/* Footer note inside last page */
+.end-box {
+  margin-top: 14px;
+  border-top: 2px solid var(--accent-soft);
+  padding-top: 8px;
+  font-size: 8.4pt;
+  color: #475569;
+  page-break-inside: avoid;
+}
+
+
+body {
+  background: #f1f5f9;
+  padding: 20px 16px;
+}
+
+.web-page {
+  max-width: 940px;
+  margin: 24px auto;
+  background: #ffffff;
+  padding: 28px 34px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+}
+
+.web-nav {
+  margin-bottom: 14px;
+}
+
+.web-nav a {
+  display: inline-block;
+  font-size: 8.8pt;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--accent-tint);
+  border: 1px solid var(--accent-soft);
+}
+
+.web-nav a:hover {
+  filter: brightness(0.96);
+}
+
+.code-label {
+  align-items: center;
+  gap: 8px;
+}
+
+.code-label-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.copy-btn {
+  appearance: none;
+  background: #334155;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 4px;
+  padding: 2px 9px;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 7.4pt;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.copy-btn:hover {
+  background: #475569;
+  border-color: #64748b;
+}
+
+.copy-btn.copied {
+  background: #16a34a;
+  border-color: #22c55e;
+  color: #ffffff;
+}
+
+@media print {
+  body {
+    background: #ffffff;
+    padding: 0;
+  }
+  .web-page {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .web-nav,
+  .copy-btn {
+    display: none !important;
+  }
+}
+
+</style>
+</head>
+<body class="theme-corrige">
+  <div class="web-page">
+  <div class="web-nav"><a href="../index.html">← Sommaire (index.html)</a></div>
+  <div class="hero">
+    <div class="hero-top">
+      <span class="badge badge-corrige">PHASE 13 · CORRIGÉ DÉTAILLÉ</span>
+      <span class="badge">NETDEVOPS · BINÔME</span>
+    </div>
+    <h1>Fiabilité &amp; Pratiques SRE (SLI/SLO, Chaos, Post-mortem) — Corrigé</h1>
+    <p class="hero-sub">Calculs SLI/SLO/Error Budget, script de charge k6, expérience de chaos, PodDisruptionBudget et modèle complet de post-mortem sans blâme.</p>
+    <div class="meta-strip">
+      <span><strong>Durée :</strong> 3 à 5 jours</span>
+      <span><strong>Prérequis :</strong> Phases 07, 09 &amp; 11 actives (kind + Prometheus/Grafana)</span>
+      <span><strong>Environnement :</strong> WSL2 Ubuntu · i5-13400F / 32 Go</span>
+      <span><strong>Objectif :</strong> Définir des SLO mesurables, simuler une panne sous charge (chaos) et rédiger un post-mortem sans blâme</span>
+    </div>
+  </div>
+
+  
+<h2>1. Exemple de <code>slo.md</code></h2>
+<div class="code-wrap"><div class="code-label"><span>13-sre-fiabilite/slo.md</span><span>markdown</span></div><pre><code># SLO — netops-api (fenetre glissante : 30 jours = 43 200 min)
+
+## SLO 1 : Disponibilite
+- SLI  : ratio requetes HTTP non-5xx sur /routers et /health
+- Cible: &gt;= 99.5 %
+- Error Budget : 0.5 % -&gt; 216 min (3h36) max / 30 jours
+- PromQL :
+  1 - (sum(rate(http_requests_total{namespace="netops",status=~"5.."}[30d]))
+       / sum(rate(http_requests_total{namespace="netops"}[30d])))
+
+## SLO 2 : Latence
+- SLI  : 95e percentile (p95) du temps de reponse
+- Cible: &lt; 150 ms
+- Error Budget : max 5 % des requetes au-dessus de 150 ms</code></pre></div>
+
+<h2>2. Script de charge <code>load-test.js</code> (k6)</h2>
+<div class="code-wrap"><div class="code-label"><span>13-sre-fiabilite/load-test.js</span><span>javascript</span></div><pre><code>import http from "k6/http";
+import { check, sleep } from "k6";
+
+export const options = {
+  vus: 20,           // 20 utilisateurs virtuels simultanés
+  duration: "2m",    // pendant 2 minutes
+  thresholds: {
+    http_req_failed: ["rate&lt;0.01"],      // &lt; 1% d'erreurs (aligné SLO)
+    http_req_duration: ["p(95)&lt;150"],    // p95 &lt; 150 ms
+  },
+};
+
+export default function () {
+  const res = http.get("http://localhost:8080/routers");
+  check(res, {
+    "status is 200": (r) =&gt; r.status === 200,
+    "latency &lt; 150ms": (r) =&gt; r.timings.duration &lt; 150,
+  });
+  sleep(0.2);
+}</code></pre></div>
+<p>Lancement : <code>k6 run load-test.js</code> (dans un terminal pendant que vous exécutez <code>kubectl delete pod</code> dans un second terminal).</p>
+
+<h2>3. Action corrective SRE : <code>PodDisruptionBudget</code> (PDB)</h2>
+<div class="code-wrap"><div class="code-label"><span>k8s/07-pdb.yaml</span><span>yaml</span></div><pre><code>apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: netops-api-pdb
+  namespace: netops
+spec:
+  minAvailable: 2       # empêche la maintenance de tuer plus d'1 pod sur 3 à la fois !
+  selector:
+    matchLabels:
+      app: netops-api</code></pre></div>
+
+<h2>4. Modèle de <code>post-mortem-01.md</code> (sans blâme)</h2>
+<div class="code-wrap"><div class="code-label"><span>13-sre-fiabilite/post-mortem-01.md</span><span>markdown</span></div><pre><code># Post-Mortem #01 — Indisponibilite simulee de netops-api
+
+- **Date** : 2026-XX-XX
+- **Gravite** : SEV-2 (exercice controle)
+- **Duree d'impact** : 1 min 40 s
+- **Error budget consomme** : 1.67 min / 216 min (0.77 % du budget mensuel)
+
+## Resume &amp; Impact
+Lors du test de charge (20 VUs), la mise a 0 replica du Deployment a provoque
+un taux d'erreur de 100 % pendant 1m40 jusqu'a la restauration des pods.
+
+## Timeline (UTC+1)
+- 14:00 — Debut du test k6 (latence p95 ~18 ms, 0 % erreur).
+- 14:00:30 — Suppression d'1 pod sur 3 : 0 erreur observee, auto-healing OK.
+- 14:01:00 — Scale manuel a 0 replica (simulation d'erreur humaine).
+- 14:02:00 — Alerte `NetOpsLowReplicas` passe en Firing dans Alertmanager.
+- 14:02:40 — Self-heal ArgoCD / restauration a 3 replicas : trafic retabli.
+
+## Cause racine
+Simulation d'une action manuelle destructrice sans garde-fou d'exploitation.
+
+## Ce qui a bien fonctionne
+- Auto-healing transparent lors de la perte d'1 pod sur 3.
+- Detection automatique via PrometheusRule en 60 s.
+
+## Actions correctives
+1. [P0] Activer le `selfHeal: true` d'ArgoCD sur l'environnement cible.
+2. [P1] Ajouter un `PodDisruptionBudget` (`minAvailable: 2`) contre les drains trop agressifs.
+3. [P2] Restreindre les droits RBAC humains en lecture seule en production (seul Git deploie).</code></pre></div>
+<div class="callout callout-ok"><div class="callout-title">Bravo — Fin du parcours NetDevOps !</div><div>Vous avez maintenant un portfolio concret couvrant <strong>Python REST/Jinja2, Git collaboratif, Ansible/FRR, Docker multi-stage, Terraform/OpenTofu, Kubernetes/CNI, GitHub Actions, GitOps ArgoCD, AWS SAA (prêt), Prometheus/Grafana/gNMI, DevSecOps (Trivy/SOPS/NetworkPolicy) et SRE</strong>. Prochaine étape : passer votre <strong>AWS SAA-C03</strong> puis déployer ce même projet sur AWS !</div></div>
+
+
+  <div class="end-box">
+    <strong>Roadmap DevOps pour Ingénieurs Réseaux</strong> — Phase 13 (Corrigé).
+    Conservez votre code dans le dépôt Git commun et appliquez la règle <em>branche → Pull Request → relecture en binôme</em> dès la Phase 02.
+  </div>
+  </div>
+  
+<script>
+(function () {
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-9999px";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (e) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(
+        function () { return true; },
+        function () { return fallbackCopy(text); }
+      );
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  document.querySelectorAll(".code-wrap:not(.output-wrap)").forEach(function (wrap) {
+    const label = wrap.querySelector(".code-label");
+    const codeEl = wrap.querySelector("pre code");
+    if (!label || !codeEl) return;
+
+    const spans = label.querySelectorAll("span");
+    const rightSpan = spans.length > 1 ? spans[1] : null;
+    const rightGroup = document.createElement("span");
+    rightGroup.className = "code-label-right";
+    if (rightSpan) {
+      rightGroup.appendChild(rightSpan);
+    }
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn";
+    btn.textContent = "Copier";
+    btn.title = "Copier tout le bloc de code";
+    rightGroup.appendChild(btn);
+    label.appendChild(rightGroup);
+
+    let timer = null;
+    btn.addEventListener("click", function () {
+      const text = codeEl.textContent;
+      copyText(text).then(function (ok) {
+        if (!ok) return;
+        btn.textContent = "Copié !";
+        btn.classList.add("copied");
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () {
+          btn.textContent = "Copier";
+          btn.classList.remove("copied");
+        }, 1500);
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

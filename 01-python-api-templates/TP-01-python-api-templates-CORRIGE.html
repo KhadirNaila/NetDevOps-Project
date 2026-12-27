@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 01 — Python pour l'automatisation : API REST, JSON/YAML &amp; Jinja2 — Corrigé (Corrigé)</title>
+<style>
+
+@page {
+  size: A4;
+  margin: 16mm 14mm 18mm 14mm;
+  @bottom-left {
+    content: "NetDevOps Roadmap — 4G/5G · MPLS · BGP · IS-IS";
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+  @bottom-right {
+    content: "Page " counter(page) " / " counter(pages);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  font-size: 9.6pt;
+  line-height: 1.5;
+  color: #1e293b;
+  margin: 0;
+  padding: 0;
+}
+
+/* Cover / Header Banner */
+.hero {
+  background: var(--accent-bg);
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 20px 24px 18px 24px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+  page-break-inside: avoid;
+}
+
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 7.8pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.badge-corrige {
+  background: #dcfce7;
+  color: #14532d;
+  border-color: #86efac;
+}
+
+.hero h1 {
+  font-size: 19pt;
+  line-height: 1.2;
+  margin: 4px 0 6px 0;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.hero-sub {
+  font-size: 10pt;
+  opacity: 0.92;
+  margin: 0 0 12px 0;
+}
+
+.meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  padding-top: 9px;
+  font-size: 8.4pt;
+  opacity: 0.95;
+}
+
+.meta-strip strong {
+  font-weight: 700;
+}
+
+/* Headings */
+h2 {
+  font-size: 12.6pt;
+  font-weight: 800;
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent-soft);
+  padding-bottom: 3px;
+  margin: 18px 0 8px 0;
+  page-break-after: avoid;
+}
+
+h3 {
+  font-size: 10.4pt;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 12px 0 5px 0;
+  page-break-after: avoid;
+}
+
+p {
+  margin: 0 0 7px 0;
+}
+
+ul, ol {
+  margin: 4px 0 8px 0;
+  padding-left: 19px;
+}
+
+li {
+  margin-bottom: 3.5px;
+}
+
+/* Inline code */
+code {
+  font-family: Consolas, 'Courier New', monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-size: 8.4pt;
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 0.5px 4px;
+}
+
+/* Code blocks */
+.code-wrap {
+  margin: 6px 0 9px 0;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+}
+
+.code-label {
+  background: #1e293b;
+  color: #cbd5e1;
+  font-family: Consolas, 'Courier New', monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-size: 7.5pt;
+  font-weight: 600;
+  padding: 3.5px 10px;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #334155;
+  page-break-after: avoid;
+}
+
+pre {
+  margin: 0;
+  padding: 8px 10px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: Consolas, 'Courier New', monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-size: 7.6pt;
+  line-height: 1.38;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+pre code {
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Terminal output style */
+.output-wrap .code-label {
+  background: #334155;
+  color: #e2e8f0;
+}
+
+.output-wrap pre {
+  background: #f8fafc;
+  color: #0f172a;
+  border-top: 1px solid #cbd5e1;
+}
+
+/* Callout Boxes */
+.callout {
+  border-left: 4px solid var(--accent);
+  background: var(--accent-tint);
+  border-radius: 0 7px 7px 0;
+  padding: 9px 12px;
+  margin: 9px 0 11px 0;
+  page-break-inside: avoid;
+}
+
+.callout-title {
+  font-weight: 700;
+  font-size: 9pt;
+  color: var(--accent);
+  margin-bottom: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.callout-telco {
+  border-left-color: #7c3aed;
+  background: #f5f3ff;
+}
+.callout-telco .callout-title { color: #6d28d9; }
+
+.callout-warn {
+  border-left-color: #d97706;
+  background: #fffbeb;
+}
+.callout-warn .callout-title { color: #b45309; }
+
+.callout-ok {
+  border-left-color: #16a34a;
+  background: #f0fdf4;
+}
+.callout-ok .callout-title { color: #15803d; }
+
+.callout-err {
+  border-left-color: #dc2626;
+  background: #fef2f2;
+}
+.callout-err .callout-title { color: #b91c1c; }
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 11px 0;
+  font-size: 8.6pt;
+  page-break-inside: avoid;
+}
+
+th {
+  background: var(--accent-bg-light);
+  color: #0f172a;
+  font-weight: 700;
+  text-align: left;
+  padding: 6px 8px;
+  border: 1px solid #cbd5e1;
+}
+
+td {
+  padding: 5.5px 8px;
+  border: 1px solid #cbd5e1;
+  vertical-align: top;
+}
+
+tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+/* Step cards */
+.step {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 13px;
+  margin: 9px 0 11px 0;
+  background: #ffffff;
+  page-break-inside: avoid;
+}
+
+.step-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 8.3pt;
+  font-weight: 800;
+}
+
+.step-title {
+  font-size: 10.2pt;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* Checklist */
+.checklist {
+  list-style: none;
+  padding-left: 0;
+  margin: 6px 0 10px 0;
+}
+
+.checklist li {
+  padding: 4px 8px;
+  margin-bottom: 4px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 5px;
+  page-break-inside: avoid;
+}
+
+.checklist li::before {
+  content: "☐  ";
+  color: var(--accent);
+  font-weight: 800;
+}
+
+/* Flow diagrams */
+.diagram {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 8px 0 11px 0;
+  text-align: center;
+  font-family: Consolas, 'Courier New', monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-size: 8.2pt;
+  color: #0f172a;
+  page-break-inside: avoid;
+}
+
+.flow-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.flow-box {
+  background: #ffffff;
+  border: 1.5px solid var(--accent);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 8.2pt;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.flow-box small {
+  display: block;
+  font-weight: 400;
+  color: #475569;
+  font-size: 7.3pt;
+}
+
+.flow-arrow {
+  color: var(--accent);
+  font-weight: 900;
+  font-size: 11pt;
+}
+
+/* Two column grid */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 8px 0 10px 0;
+  page-break-inside: avoid;
+}
+
+.card {
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 8px 11px;
+  background: #f8fafc;
+}
+
+.card h4 {
+  margin: 0 0 4px 0;
+  font-size: 9pt;
+  color: var(--accent);
+}
+
+.page-break {
+  page-break-before: always;
+}
+
+/* Explanation annotations */
+.explain-list {
+  margin: 5px 0 9px 0;
+  padding-left: 17px;
+}
+.explain-list li {
+  margin-bottom: 3.5px;
+}
+.explain-list strong {
+  color: #0f172a;
+}
+
+/* Theme variants */
+.theme-tp {
+  --accent: #1d4ed8;
+  --accent-bg: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+  --accent-bg-light: #dbeafe;
+  --accent-soft: #93c5fd;
+  --accent-tint: #eff6ff;
+}
+
+.theme-corrige {
+  --accent: #15803d;
+  --accent-bg: linear-gradient(135deg, #052e16 0%, #14532d 55%, #15803d 100%);
+  --accent-bg-light: #dcfce7;
+  --accent-soft: #86efac;
+  --accent-tint: #f0fdf4;
+}
+
+/* Footer note inside last page */
+.end-box {
+  margin-top: 14px;
+  border-top: 2px solid var(--accent-soft);
+  padding-top: 8px;
+  font-size: 8.4pt;
+  color: #475569;
+  page-break-inside: avoid;
+}
+
+
+body {
+  background: #f1f5f9;
+  padding: 20px 16px;
+}
+
+.web-page {
+  max-width: 940px;
+  margin: 24px auto;
+  background: #ffffff;
+  padding: 28px 34px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+}
+
+.web-nav {
+  margin-bottom: 14px;
+}
+
+.web-nav a {
+  display: inline-block;
+  font-size: 8.8pt;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--accent-tint);
+  border: 1px solid var(--accent-soft);
+}
+
+.web-nav a:hover {
+  filter: brightness(0.96);
+}
+
+.code-label {
+  align-items: center;
+  gap: 8px;
+}
+
+.code-label-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.copy-btn {
+  appearance: none;
+  background: #334155;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 4px;
+  padding: 2px 9px;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 7.4pt;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.copy-btn:hover {
+  background: #475569;
+  border-color: #64748b;
+}
+
+.copy-btn.copied {
+  background: #16a34a;
+  border-color: #22c55e;
+  color: #ffffff;
+}
+
+@media print {
+  body {
+    background: #ffffff;
+    padding: 0;
+  }
+  .web-page {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .web-nav,
+  .copy-btn {
+    display: none !important;
+  }
+}
+
+</style>
+</head>
+<body class="theme-corrige">
+  <div class="web-page">
+  <div class="web-nav"><a href="../index.html">← Sommaire (index.html)</a></div>
+  <div class="hero">
+    <div class="hero-top">
+      <span class="badge badge-corrige">PHASE 01 · CORRIGÉ DÉTAILLÉ</span>
+      <span class="badge">NETDEVOPS · BINÔME</span>
+    </div>
+    <h1>Python pour l'automatisation : API REST, JSON/YAML &amp; Jinja2 — Corrigé</h1>
+    <p class="hero-sub">Solution complète commentée ligne par ligne : scripts Python, inventaire YAML, template Jinja2 BGP, sorties attendues et pièges courants.</p>
+    <div class="meta-strip">
+      <span><strong>Durée :</strong> 3 à 5 jours</span>
+      <span><strong>Prérequis :</strong> Linux, Python POO</span>
+      <span><strong>Environnement :</strong> WSL2 Ubuntu · i5-13400F / 32 Go</span>
+      <span><strong>Objectif :</strong> Consommer une API REST, manipuler JSON/YAML et générer des configs BGP avec Jinja2</span>
+    </div>
+  </div>
+
+  
+<h2>1. Arborescence finale du dossier</h2>
+<div class="code-wrap"><div class="code-label"><span>Structure cible</span><span>text</span></div><pre><code>01-python-api-templates/
+├── .venv/                   # environnement virtuel (jamais commité dans Git !)
+├── fetch_api.py             # Partie A : appel REST + export JSON/YAML
+├── users.json               # généré par fetch_api.py
+├── users.yaml               # généré par fetch_api.py
+├── routers.yaml             # Partie B : source de vérité YAML
+├── templates/
+│   └── bgp.j2               # modèle Jinja2 indépendant des données
+├── generate_configs.py      # validation + rendu Jinja2
+└── output/
+    ├── R1.cfg
+    ├── R2.cfg
+    └── R3.cfg</code></pre></div>
+
+<h2>2. Correction Partie A — <code>fetch_api.py</code></h2>
+<div class="code-wrap"><div class="code-label"><span>fetch_api.py</span><span>python</span></div><pre><code>from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import requests
+import yaml
+
+API_URL = "https://jsonplaceholder.typicode.com/users"
+TIMEOUT_SECONDS = 5
+
+
+def fetch_users(url: str) -&gt; list[dict]:
+    """Interroge l'API REST et retourne les utilisateurs filtrés."""
+    headers = {"Accept": "application/json"}
+
+    # timeout obligatoire + raise_for_status() pour transformer 4xx/5xx en exception
+    response = requests.get(url, headers=headers, timeout=TIMEOUT_SECONDS)
+    response.raise_for_status()
+
+    raw_users = response.json()
+    filtered: list[dict] = []
+    for user in raw_users:
+        filtered.append(
+            {
+                "id": user["id"],
+                "name": user["name"],
+                "email": user["email"],
+                "company": user["company"]["name"],
+            }
+        )
+    return filtered
+
+
+def save_outputs(users: list[dict], base_dir: Path) -&gt; None:
+    json_path = base_dir / "users.json"
+    yaml_path = base_dir / "users.yaml"
+
+    with json_path.open("w", encoding="utf-8") as f:
+        json.dump(users, f, indent=2, ensure_ascii=False)
+
+    with yaml_path.open("w", encoding="utf-8") as f:
+        yaml.safe_dump(users, f, sort_keys=False, allow_unicode=True)
+
+    print(f"OK : {len(users)} utilisateurs écrits dans {json_path.name} et {yaml_path.name}")
+
+
+def main() -&gt; int:
+    try:
+        users = fetch_users(API_URL)
+    except requests.Timeout:
+        print(f"ERREUR : timeout dépassé ({TIMEOUT_SECONDS}s) sur {API_URL}", file=sys.stderr)
+        return 1
+    except requests.HTTPError as exc:
+        code = exc.response.status_code if exc.response is not None else "?"
+        print(f"ERREUR HTTP {code} lors de l'appel à {API_URL}", file=sys.stderr)
+        return 1
+    except requests.RequestException as exc:
+        print(f"ERREUR réseau : {exc}", file=sys.stderr)
+        return 1
+
+    save_outputs(users, Path(__file__).resolve().parent)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())</code></pre></div>
+<ul class="explain-list">
+  <li><strong><code>headers = {"Accept": "application/json"}</code></strong> : indique explicitement au serveur le format attendu (bonne pratique REST).</li>
+  <li><strong><code>response.raise_for_status()</code></strong> : sans cette ligne, une 404 ou 500 <em>ne lève aucune exception</em> et <code>response.json()</code> risque de planter plus loin de façon confuse.</li>
+  <li><strong><code>ensure_ascii=False</code> / <code>allow_unicode=True</code></strong> : préserve les accents (<code>é</code>, <code>à</code>) au lieu d'écrire <code>\u00e9</code>.</li>
+  <li><strong><code>sort_keys=False</code></strong> : conserve l'ordre logique des champs (<code>id</code>, <code>name</code>, <code>email</code>, <code>company</code>).</li>
+</ul>
+
+<div class="page-break"></div>
+<h2>3. Correction Partie B — Données &amp; Template</h2>
+<h3>3.1 Inventaire <code>routers.yaml</code></h3>
+<div class="code-wrap"><div class="code-label"><span>routers.yaml</span><span>yaml</span></div><pre><code>routers:
+  - hostname: R1
+    loopback_ip: 10.0.0.1
+    router_id: 10.0.0.1
+    asn: 65001
+    networks:
+      - 10.0.0.1/32
+      - 192.168.10.0/24
+    neighbors:
+      - ip: 10.0.0.2
+        remote_as: 65001
+        description: PEER-R2-iBGP
+      - ip: 172.16.13.3
+        remote_as: 65002
+        description: PEER-R3-eBGP
+
+  - hostname: R2
+    loopback_ip: 10.0.0.2
+    router_id: 10.0.0.2
+    asn: 65001
+    networks:
+      - 10.0.0.2/32
+      - 192.168.20.0/24
+    neighbors:
+      - ip: 10.0.0.1
+        remote_as: 65001
+        description: PEER-R1-iBGP
+
+  - hostname: R3
+    loopback_ip: 10.0.0.3
+    router_id: 10.0.0.3
+    asn: 65002
+    networks:
+      - 10.0.0.3/32
+      - 192.168.30.0/24
+    neighbors:
+      - ip: 172.16.13.1
+        remote_as: 65001
+        description: PEER-R1-eBGP</code></pre></div>
+
+<h3>3.2 Template Jinja2 <code>templates/bgp.j2</code></h3>
+<div class="code-wrap"><div class="code-label"><span>templates/bgp.j2</span><span>jinja2</span></div><pre><code>! ============================================
+! Config generee automatiquement par Jinja2
+! Routeur : {{ router.hostname }} (AS {{ router.asn }})
+! ============================================
+hostname {{ router.hostname }}
+!
+interface lo
+ ip address {{ router.loopback_ip }}/32
+!
+router bgp {{ router.asn }}
+ bgp router-id {{ router.router_id }}
+ no bgp default ipv4-unicast
+{% for neighbor in router.neighbors %}
+ ! {% if neighbor.remote_as == router.asn %}Session iBGP{% else %}Session eBGP{% endif %} - {{ neighbor.description }}
+ neighbor {{ neighbor.ip }} remote-as {{ neighbor.remote_as }}
+ neighbor {{ neighbor.ip }} description {{ neighbor.description }}
+ {% if neighbor.remote_as == router.asn %}
+ neighbor {{ neighbor.ip }} update-source lo
+ {% endif %}
+{% endfor %}
+ !
+ address-family ipv4 unicast
+{% for net in router.networks %}
+  network {{ net }}
+{% endfor %}
+{% for neighbor in router.neighbors %}
+  neighbor {{ neighbor.ip }} activate
+{% endfor %}
+ exit-address-family
+!
+end</code></pre></div>
+<div class="callout callout-telco"><div class="callout-title">Astuce pro réseau</div><div>Remarquez le <code>neighbor {{ neighbor.ip }} update-source lo</code> ajouté uniquement pour les sessions <strong>iBGP</strong> : c'est exactement ce qu'on fait en prod lorsque les sessions iBGP s'appuient sur la reachability IS-IS/OSPF des loopbacks.</div></div>
+
+<h3>3.3 Script générateur <code>generate_configs.py</code> (avec validation &amp; bonus CLI)</h3>
+<div class="code-wrap"><div class="code-label"><span>generate_configs.py</span><span>python</span></div><pre><code>from __future__ import annotations
+
+import argparse
+import ipaddress
+import sys
+from pathlib import Path
+
+import yaml
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
+
+BASE_DIR = Path(__file__).resolve().parent
+INVENTORY_FILE = BASE_DIR / "routers.yaml"
+TEMPLATES_DIR = BASE_DIR / "templates"
+OUTPUT_DIR = BASE_DIR / "output"
+
+
+def load_inventory(path: Path) -&gt; list[dict]:
+    with path.open("r", encoding="utf-8") as f:
+        data = yaml.safe_load(f)  # TOUJOURS safe_load()
+    if not isinstance(data, dict) or "routers" not in data:
+        raise ValueError("Format YAML invalide : clé racine 'routers' attendue.")
+    return data["routers"]
+
+
+def validate_routers(routers: list[dict]) -&gt; None:
+    seen_hostnames: set[str] = set()
+    seen_loopbacks: set[str] = set()
+
+    for r in routers:
+        host = r["hostname"]
+        if host in seen_hostnames:
+            raise ValueError(f"Hostname dupliqué : {host}")
+        seen_hostnames.add(host)
+
+        lb = r["loopback_ip"]
+        ipaddress.IPv4Address(lb)  # lève ValueError si IP invalide
+        if lb in seen_loopbacks:
+            raise ValueError(f"Loopback dupliquée ({lb}) sur {host}")
+        seen_loopbacks.add(lb)
+
+        asn = r["asn"]
+        if not isinstance(asn, int) or isinstance(asn, bool) or not (1 &lt;= asn &lt;= 4294967295):
+            raise ValueError(f"ASN invalide ({asn!r}) sur {host}")
+
+
+def render_configs(routers: list[dict], target: str | None = None) -&gt; None:
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    env = Environment(
+        loader=FileSystemLoader(TEMPLATES_DIR),
+        trim_blocks=True,
+        lstrip_blocks=True,
+        undefined=StrictUndefined,  # échoue immédiatement si une variable manque !
+    )
+    template = env.get_template("bgp.j2")
+
+    selected = [r for r in routers if target is None or r["hostname"] == target]
+    if target and not selected:
+        raise ValueError(f"Routeur '{target}' introuvable dans {INVENTORY_FILE.name}")
+
+    for router in selected:
+        rendered = template.render(router=router)
+        out_file = OUTPUT_DIR / f"{router['hostname']}.cfg"
+        out_file.write_text(rendered + "\n", encoding="utf-8")
+        print(f"Généré : {out_file.relative_to(BASE_DIR)}")
+
+
+def main() -&gt; int:
+    parser = argparse.ArgumentParser(description="Générateur de configs BGP via YAML + Jinja2")
+    parser.add_argument("--router", help="Générer uniquement ce hostname (ex: R1)")
+    args = parser.parse_args()
+
+    try:
+        routers = load_inventory(INVENTORY_FILE)
+        validate_routers(routers)
+        render_configs(routers, target=args.router)
+    except (ValueError, KeyError, FileNotFoundError) as exc:
+        print(f"ERREUR de validation/génération : {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())</code></pre></div>
+
+<ul class="explain-list">
+  <li><strong><code>StrictUndefined</code></strong> : par défaut, Jinja2 remplace une variable absente par une chaîne vide (catastrophe silencieuse en prod !). <code>StrictUndefined</code> force un échec clair immédiat.</li>
+  <li><strong><code>isinstance(asn, bool)</code></strong> : piège classique Python — <code>bool</code> hérite de <code>int</code> (<code>isinstance(True, int)</code> vaut <code>True</code>).</li>
+  <li><strong><code>trim_blocks=True, lstrip_blocks=True</code></strong> : produit des fichiers <code>.cfg</code> nets sans lignes vides au-dessus des boucles.</li>
+</ul>
+
+<h2>4. Exécution &amp; sortie attendue</h2>
+<div class="code-wrap output-wrap"><div class="code-label"><span>Sortie attendue</span><span></span></div><pre><code>$ python fetch_api.py
+OK : 10 utilisateurs écrits dans users.json et users.yaml
+
+$ python generate_configs.py
+Généré : output/R1.cfg
+Généré : output/R2.cfg
+Généré : output/R3.cfg
+
+$ python generate_configs.py --router R1
+Généré : output/R1.cfg</code></pre></div>
+
+<div class="code-wrap output-wrap"><div class="code-label"><span>Extrait output/R1.cfg</span><span></span></div><pre><code>! ============================================
+! Config generee automatiquement par Jinja2
+! Routeur : R1 (AS 65001)
+! ============================================
+hostname R1
+!
+interface lo
+ ip address 10.0.0.1/32
+!
+router bgp 65001
+ bgp router-id 10.0.0.1
+ no bgp default ipv4-unicast
+ ! Session iBGP - PEER-R2-iBGP
+ neighbor 10.0.0.2 remote-as 65001
+ neighbor 10.0.0.2 description PEER-R2-iBGP
+ neighbor 10.0.0.2 update-source lo
+ ! Session eBGP - PEER-R3-eBGP
+ neighbor 172.16.13.3 remote-as 65002
+ neighbor 172.16.13.3 description PEER-R3-eBGP
+ !
+ address-family ipv4 unicast
+  network 10.0.0.1/32
+  network 192.168.10.0/24
+  neighbor 10.0.0.2 activate
+  neighbor 172.16.13.3 activate
+ exit-address-family
+!
+end</code></pre></div>
+
+<h2>5. Réponses aux questions &amp; pièges fréquents</h2>
+<ol>
+  <li><strong>Pourquoi <code>timeout=5</code> ?</strong> Sans timeout, <code>requests</code> peut rester bloqué indéfiniment si un équipement/serveur ne répond plus (TCP hang), figeant tout un pipeline CI/CD.</li>
+  <li><strong>Sans <code>raise_for_status()</code> ?</strong> Une réponse HTTP 404 reste un objet <code>Response</code> valide ; votre code continuerait comme si la requête avait réussi et tenterait de parser un corps vide ou un HTML d'erreur.</li>
+  <li><strong>Pourquoi REST est <em>stateless</em> ?</strong> Le serveur ne garde aucun contexte de session entre deux requêtes : cela permet de répartir la charge sur plusieurs serveurs derrière un Load Balancer sans dépendance locale (fondamental dans Kubernetes et le cœur 5G SBA).</li>
+</ol>
+<div class="callout callout-warn"><div class="callout-title">Piège YAML fréquent</div><div>Les valeurs <code>on</code>, <code>off</code>, <code>yes</code>, <code>no</code> peuvent être converties en booléens en YAML 1.1 (<code>PyYAML</code>). Si vous avez un nom d'interface ou un code pays <code>NO</code> (Norvège), mettez-le entre guillemets : <code>"NO"</code>.</div></div>
+
+
+  <div class="end-box">
+    <strong>Roadmap DevOps pour Ingénieurs Réseaux</strong> — Phase 01 (Corrigé).
+    Conservez votre code dans le dépôt Git commun et appliquez la règle <em>branche → Pull Request → relecture en binôme</em> dès la Phase 02.
+  </div>
+  </div>
+  
+<script>
+(function () {
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-9999px";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (e) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(
+        function () { return true; },
+        function () { return fallbackCopy(text); }
+      );
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  document.querySelectorAll(".code-wrap:not(.output-wrap)").forEach(function (wrap) {
+    const label = wrap.querySelector(".code-label");
+    const codeEl = wrap.querySelector("pre code");
+    if (!label || !codeEl) return;
+
+    const spans = label.querySelectorAll("span");
+    const rightSpan = spans.length > 1 ? spans[1] : null;
+    const rightGroup = document.createElement("span");
+    rightGroup.className = "code-label-right";
+    if (rightSpan) {
+      rightGroup.appendChild(rightSpan);
+    }
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn";
+    btn.textContent = "Copier";
+    btn.title = "Copier tout le bloc de code";
+    rightGroup.appendChild(btn);
+    label.appendChild(rightGroup);
+
+    let timer = null;
+    btn.addEventListener("click", function () {
+      const text = codeEl.textContent;
+      copyText(text).then(function (ok) {
+        if (!ok) return;
+        btn.textContent = "Copié !";
+        btn.classList.add("copied");
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () {
+          btn.textContent = "Copier";
+          btn.classList.remove("copied");
+        }, 1500);
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

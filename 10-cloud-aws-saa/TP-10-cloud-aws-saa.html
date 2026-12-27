@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 10 — Cloud AWS — Passerelle SAA-C03 (TP)</title>
+<style>
+
+@page {
+  size: A4;
+  margin: 16mm 14mm 18mm 14mm;
+  @bottom-left {
+    content: "NetDevOps Roadmap — 4G/5G · MPLS · BGP · IS-IS";
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+  @bottom-right {
+    content: "Page " counter(page) " / " counter(pages);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  font-size: 9.6pt;
+  line-height: 1.5;
+  color: #1e293b;
+  margin: 0;
+  padding: 0;
+}
+
+/* Cover / Header Banner */
+.hero {
+  background: var(--accent-bg);
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 20px 24px 18px 24px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+  page-break-inside: avoid;
+}
+
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 7.8pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.badge-corrige {
+  background: #dcfce7;
+  color: #14532d;
+  border-color: #86efac;
+}
+
+.hero h1 {
+  font-size: 19pt;
+  line-height: 1.2;
+  margin: 4px 0 6px 0;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.hero-sub {
+  font-size: 10pt;
+  opacity: 0.92;
+  margin: 0 0 12px 0;
+}
+
+.meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  padding-top: 9px;
+  font-size: 8.4pt;
+  opacity: 0.95;
+}
+
+.meta-strip strong {
+  font-weight: 700;
+}
+
+/* Headings */
+h2 {
+  font-size: 12.6pt;
+  font-weight: 800;
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent-soft);
+  padding-bottom: 3px;
+  margin: 18px 0 8px 0;
+  page-break-after: avoid;
+}
+
+h3 {
+  font-size: 10.4pt;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 12px 0 5px 0;
+  page-break-after: avoid;
+}
+
+p {
+  margin: 0 0 7px 0;
+}
+
+ul, ol {
+  margin: 4px 0 8px 0;
+  padding-left: 19px;
+}
+
+li {
+  margin-bottom: 3.5px;
+}
+
+/* Inline code */
+code {
+  font-family: Consolas, 'Courier New', monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-size: 8.4pt;
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 0.5px 4px;
+}
+
+/* Code blocks */
+.code-wrap {
+  margin: 6px 0 9px 0;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+}
+
+.code-label {
+  background: #1e293b;
+  color: #cbd5e1;
+  font-family: Consolas, 'Courier New', monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-size: 7.5pt;
+  font-weight: 600;
+  padding: 3.5px 10px;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #334155;
+  page-break-after: avoid;
+}
+
+pre {
+  margin: 0;
+  padding: 8px 10px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: Consolas, 'Courier New', monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-size: 7.6pt;
+  line-height: 1.38;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+pre code {
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Terminal output style */
+.output-wrap .code-label {
+  background: #334155;
+  color: #e2e8f0;
+}
+
+.output-wrap pre {
+  background: #f8fafc;
+  color: #0f172a;
+  border-top: 1px solid #cbd5e1;
+}
+
+/* Callout Boxes */
+.callout {
+  border-left: 4px solid var(--accent);
+  background: var(--accent-tint);
+  border-radius: 0 7px 7px 0;
+  padding: 9px 12px;
+  margin: 9px 0 11px 0;
+  page-break-inside: avoid;
+}
+
+.callout-title {
+  font-weight: 700;
+  font-size: 9pt;
+  color: var(--accent);
+  margin-bottom: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.callout-telco {
+  border-left-color: #7c3aed;
+  background: #f5f3ff;
+}
+.callout-telco .callout-title { color: #6d28d9; }
+
+.callout-warn {
+  border-left-color: #d97706;
+  background: #fffbeb;
+}
+.callout-warn .callout-title { color: #b45309; }
+
+.callout-ok {
+  border-left-color: #16a34a;
+  background: #f0fdf4;
+}
+.callout-ok .callout-title { color: #15803d; }
+
+.callout-err {
+  border-left-color: #dc2626;
+  background: #fef2f2;
+}
+.callout-err .callout-title { color: #b91c1c; }
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 11px 0;
+  font-size: 8.6pt;
+  page-break-inside: avoid;
+}
+
+th {
+  background: var(--accent-bg-light);
+  color: #0f172a;
+  font-weight: 700;
+  text-align: left;
+  padding: 6px 8px;
+  border: 1px solid #cbd5e1;
+}
+
+td {
+  padding: 5.5px 8px;
+  border: 1px solid #cbd5e1;
+  vertical-align: top;
+}
+
+tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+/* Step cards */
+.step {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 13px;
+  margin: 9px 0 11px 0;
+  background: #ffffff;
+  page-break-inside: avoid;
+}
+
+.step-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 8.3pt;
+  font-weight: 800;
+}
+
+.step-title {
+  font-size: 10.2pt;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* Checklist */
+.checklist {
+  list-style: none;
+  padding-left: 0;
+  margin: 6px 0 10px 0;
+}
+
+.checklist li {
+  padding: 4px 8px;
+  margin-bottom: 4px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 5px;
+  page-break-inside: avoid;
+}
+
+.checklist li::before {
+  content: "☐  ";
+  color: var(--accent);
+  font-weight: 800;
+}
+
+/* Flow diagrams */
+.diagram {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 8px 0 11px 0;
+  text-align: center;
+  font-family: Consolas, 'Courier New', monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-size: 8.2pt;
+  color: #0f172a;
+  page-break-inside: avoid;
+}
+
+.flow-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.flow-box {
+  background: #ffffff;
+  border: 1.5px solid var(--accent);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 8.2pt;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.flow-box small {
+  display: block;
+  font-weight: 400;
+  color: #475569;
+  font-size: 7.3pt;
+}
+
+.flow-arrow {
+  color: var(--accent);
+  font-weight: 900;
+  font-size: 11pt;
+}
+
+/* Two column grid */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 8px 0 10px 0;
+  page-break-inside: avoid;
+}
+
+.card {
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 8px 11px;
+  background: #f8fafc;
+}
+
+.card h4 {
+  margin: 0 0 4px 0;
+  font-size: 9pt;
+  color: var(--accent);
+}
+
+.page-break {
+  page-break-before: always;
+}
+
+/* Explanation annotations */
+.explain-list {
+  margin: 5px 0 9px 0;
+  padding-left: 17px;
+}
+.explain-list li {
+  margin-bottom: 3.5px;
+}
+.explain-list strong {
+  color: #0f172a;
+}
+
+/* Theme variants */
+.theme-tp {
+  --accent: #1d4ed8;
+  --accent-bg: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+  --accent-bg-light: #dbeafe;
+  --accent-soft: #93c5fd;
+  --accent-tint: #eff6ff;
+}
+
+.theme-corrige {
+  --accent: #15803d;
+  --accent-bg: linear-gradient(135deg, #052e16 0%, #14532d 55%, #15803d 100%);
+  --accent-bg-light: #dcfce7;
+  --accent-soft: #86efac;
+  --accent-tint: #f0fdf4;
+}
+
+/* Footer note inside last page */
+.end-box {
+  margin-top: 14px;
+  border-top: 2px solid var(--accent-soft);
+  padding-top: 8px;
+  font-size: 8.4pt;
+  color: #475569;
+  page-break-inside: avoid;
+}
+
+
+body {
+  background: #f1f5f9;
+  padding: 20px 16px;
+}
+
+.web-page {
+  max-width: 940px;
+  margin: 24px auto;
+  background: #ffffff;
+  padding: 28px 34px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+}
+
+.web-nav {
+  margin-bottom: 14px;
+}
+
+.web-nav a {
+  display: inline-block;
+  font-size: 8.8pt;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--accent-tint);
+  border: 1px solid var(--accent-soft);
+}
+
+.web-nav a:hover {
+  filter: brightness(0.96);
+}
+
+.code-label {
+  align-items: center;
+  gap: 8px;
+}
+
+.code-label-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.copy-btn {
+  appearance: none;
+  background: #334155;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 4px;
+  padding: 2px 9px;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 7.4pt;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.copy-btn:hover {
+  background: #475569;
+  border-color: #64748b;
+}
+
+.copy-btn.copied {
+  background: #16a34a;
+  border-color: #22c55e;
+  color: #ffffff;
+}
+
+@media print {
+  body {
+    background: #ffffff;
+    padding: 0;
+  }
+  .web-page {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .web-nav,
+  .copy-btn {
+    display: none !important;
+  }
+}
+
+</style>
+</head>
+<body class="theme-tp">
+  <div class="web-page">
+  <div class="web-nav"><a href="../index.html">← Sommaire (index.html)</a></div>
+  <div class="hero">
+    <div class="hero-top">
+      <span class="badge">PHASE 10 · ÉNONCÉ &amp; GUIDE PAS À PAS</span>
+      <span class="badge">NETDEVOPS · BINÔME</span>
+    </div>
+    <h1>Cloud AWS — Passerelle SAA-C03</h1>
+    <p class="hero-sub">Phase mise en réserve pour votre préparation AWS Solutions Architect Associate : table de correspondance, architecture VPC cible et mini-TP Terraform (LocalStack ou Free Tier).</p>
+    <div class="meta-strip">
+      <span><strong>Durée :</strong> À planifier (après Phase 09)</span>
+      <span><strong>Prérequis :</strong> Phases 06 (Terraform/OpenTofu) &amp; 07 (Kubernetes)</span>
+      <span><strong>Environnement :</strong> WSL2 Ubuntu · i5-13400F / 32 Go</span>
+      <span><strong>Objectif :</strong> Faire la correspondance entre vos acquis réseau/DevOps et les services clés d'AWS SAA-C03 (+ lab VPC IaC)</span>
+    </div>
+  </div>
+
+  
+<h2>1. Correspondance directe avec vos acquis (réseau + DevOps)</h2>
+<table><thead><tr><th>Ce que vous connaissez déjà</th><th>Équivalent AWS (SAA-C03)</th></tr></thead><tbody><tr><td>VRF / LAN / Routage / BGP / MPLS</td><td><strong>VPC</strong>, Subnets (public/privé), Route Tables, <strong>Transit Gateway</strong>, Direct Connect, Site-to-Site VPN (BGP)</td></tr><tr><td>Firewall / ACL / NetworkPolicy</td><td><strong>Security Groups</strong> (stateful, niveau ENI) &amp; <strong>NACLs</strong> (stateless, niveau subnet)</td></tr><tr><td>Docker / Registre / Kubernetes</td><td><strong>ECR</strong>, <strong>ECS</strong>, <strong>EKS</strong> &amp; Fargate</td></tr><tr><td>Terraform / OpenTofu (Phase 06)</td><td>Provider <code>hashicorp/aws</code> (ou CloudFormation / CDK)</td></tr><tr><td>RBAC / Secrets / Chiffrement</td><td><strong>IAM</strong> (Users, Roles, Policies, moindre privilège), Secrets Manager, <strong>KMS</strong></td></tr><tr><td>Prometheus / Grafana / Logs</td><td><strong>CloudWatch</strong> (Metrics, Logs, Alarms), X-Ray, CloudTrail</td></tr><tr><td>Load balancing &amp; HA Multi-sites</td><td><strong>ELB (ALB / NLB)</strong>, Auto Scaling Groups, Route 53, architecture <strong>Multi-AZ</strong></td></tr></tbody></table>
+<div class="callout callout-warn"><div class="callout-title">Règle d'or avant de créer un vrai compte AWS</div><div>Dès le jour 1, activez <strong>MFA sur le compte root</strong> (ne l'utilisez plus au quotidien), créez un rôle/utilisateur IAM, et configurez une <strong>AWS Budget Alert à 5&nbsp;$</strong>. Pendant vos premiers tests, vous pouvez même utiliser <strong>LocalStack</strong> 100% en local et gratuitement.</div></div>
+
+<h2>2. Mini-TP cible (quand vous démarrerez AWS SAA)</h2>
+
+<div class="step"><div class="step-header"><span class="step-num">1</span><span class="step-title">Dessiner une architecture VPC résiliente</span></div>
+<p>Sur papier ou en Mermaid, dessinez un VPC <code>10.10.0.0/16</code> réparti sur <strong>2 Availability Zones (AZ)</strong> :</p>
+<ul>
+  <li>2 subnets <strong>publics</strong> (ALB / NAT Gateway) avec route par défaut <code>0.0.0.0/0 → Internet Gateway (IGW)</code>.</li>
+  <li>2 subnets <strong>privés</strong> (hébergeant <code>netops-api</code> / base de données) sans IP publique.</li>
+  <li>Security Group autorisant uniquement le port HTTP/HTTPS depuis l'extérieur sur le Load Balancer, et le port <code>8000</code> uniquement depuis le SG du Load Balancer vers l'API.</li>
+</ul>
+</div>
+
+<div class="step"><div class="step-header"><span class="step-num">2</span><span class="step-title">Provisionner le VPC avec Terraform / OpenTofu</span></div>
+<p>Utilisez le provider <code>hashicorp/aws</code> (contre <strong>LocalStack</strong> en local ou votre compte Free Tier) pour créer : VPC, 2 subnets (1 public, 1 privé), Internet Gateway, table de routage publique et son association, et un Security Group propre (sans <code>0.0.0.0/0</code> sur SSH !).</p>
+</div>
+
+<div class="step"><div class="step-header"><span class="step-num">3</span><span class="step-title">Vérifier &amp; détruire systématiquement</span></div>
+<p>Lancez <code>tofu init → plan → apply</code>, inspectez les ressources créées (via <code>aws ec2 describe-vpcs</code> ou l'API LocalStack), puis lancez impérativement <strong><code>tofu destroy</code></strong> à la fin de chaque session de révision.</p>
+</div>
+
+<h2>3. Checklist de préparation SAA-C03</h2>
+<ul class="checklist"><li>Je sais distinguer Security Group (<em>stateful</em>) et NACL (<em>stateless</em>).</li><li>Je maîtrise le rôle d'un Internet Gateway vs NAT Gateway vs VPC Endpoint.</li><li>Mon VPC est codé en Terraform/OpenTofu et ne laisse aucun port SSH ouvert à <code>0.0.0.0/0</code>.</li><li>Une alerte de budget est configurée sur mon compte AWS (si compte réel utilisé).</li></ul>
+
+
+  <div class="end-box">
+    <strong>Roadmap DevOps pour Ingénieurs Réseaux</strong> — Phase 10 (TP).
+    Conservez votre code dans le dépôt Git commun et appliquez la règle <em>branche → Pull Request → relecture en binôme</em> dès la Phase 02.
+  </div>
+  </div>
+  
+<script>
+(function () {
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-9999px";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (e) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(
+        function () { return true; },
+        function () { return fallbackCopy(text); }
+      );
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  document.querySelectorAll(".code-wrap:not(.output-wrap)").forEach(function (wrap) {
+    const label = wrap.querySelector(".code-label");
+    const codeEl = wrap.querySelector("pre code");
+    if (!label || !codeEl) return;
+
+    const spans = label.querySelectorAll("span");
+    const rightSpan = spans.length > 1 ? spans[1] : null;
+    const rightGroup = document.createElement("span");
+    rightGroup.className = "code-label-right";
+    if (rightSpan) {
+      rightGroup.appendChild(rightSpan);
+    }
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn";
+    btn.textContent = "Copier";
+    btn.title = "Copier tout le bloc de code";
+    rightGroup.appendChild(btn);
+    label.appendChild(rightGroup);
+
+    let timer = null;
+    btn.addEventListener("click", function () {
+      const text = codeEl.textContent;
+      copyText(text).then(function (ok) {
+        if (!ok) return;
+        btn.textContent = "Copié !";
+        btn.classList.add("copied");
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () {
+          btn.textContent = "Copier";
+          btn.classList.remove("copied");
+        }, 1500);
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
