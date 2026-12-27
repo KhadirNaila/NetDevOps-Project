@@ -1,0 +1,47 @@
+# ==============================================================================
+# .gitignore — Parcours NetDevOps (Phases 01 à 13)
+# ==============================================================================
+
+# 1. Python & environnements virtuels
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# 2. Fichiers générés (Phase 01)
+# On versionne les sources (routers.yaml, templates/*.j2, scripts Python),
+# pas les sorties régénérables automatiquement.
+01-python-api-templates/output/
+01-python-api-templates/users.json
+01-python-api-templates/users.yaml
+
+# 3. Secrets & clés privées (Règle d'or DevSecOps — NE JAMAIS COMMITER !)
+.env
+.env.*
+*.pem
+*.key
+id_rsa
+id_ed25519
+*secret*.dec.*
+vault-token
+kubeconfig
+
+# 4. Ansible (Phase 04)
+*.retry
+
+# 5. Terraform / OpenTofu (Phases 06 & 10)
+# Le fichier state peut contenir des secrets en clair et ne doit jamais aller dans Git.
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+override.tf
+*.auto.tfvars
+
+# 6. IDE & système d'exploitation
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
